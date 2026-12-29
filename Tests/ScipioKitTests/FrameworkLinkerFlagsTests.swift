@@ -102,4 +102,24 @@ struct FrameworkLinkerFlagsTests {
             nil: ["-framework", "ActualModule"],
         ])
     }
+
+    @Test
+    func librariesAreLinkedByPath() throws {
+        let framework = try ResolvedGraphFixtures.resolvedModule(name: "Framework")
+        let library = try ResolvedGraphFixtures.resolvedModule(name: "Library", targetType: "binary")
+
+        let flags = FrameworkLinkerFlags.groupedByPlatformFilter(
+            for: [
+                .module(framework, conditions: []),
+                .module(library, conditions: []),
+                .module(library, conditions: [.init(platformNames: ["ios"])]),
+            ],
+            libraryFileName: { $0.name == "Library" ? "Library.a" : nil }
+        )
+
+        #expect(flags == [
+            nil: ["-framework", "Framework", "$(BUILT_PRODUCTS_DIR)/Library.a"],
+            [.iOS]: ["$(BUILT_PRODUCTS_DIR)/Library.a"],
+        ])
+    }
 }

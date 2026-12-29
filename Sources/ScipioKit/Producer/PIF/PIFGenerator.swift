@@ -154,8 +154,10 @@ struct PIFGenerator {
                 break
             }
 
+            let libraryLocator = BinaryLibraryLocator(packageLocator: packageLocator, fileSystem: fileSystem)
             let flagsByPlatform = FrameworkLinkerFlags.groupedByPlatformFilter(
-                for: resolvedTarget.recursiveFrameworkLinkableDependencies()
+                for: resolvedTarget.recursiveFrameworkLinkableDependencies(),
+                libraryFileName: { libraryLocator.libraryFileName(of: $0, sdk: sdk) }
             )
 
             for (platforms, flags) in flagsByPlatform {
